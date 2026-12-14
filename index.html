@@ -15,19 +15,26 @@
 <div id="speed">0</div>
 <div>km/h</div>
 <p id="status">Turn on the Arduino, then tap Connect.</p>
+<p><small>Version 2</small></p>
 <p><small>Map data © OpenStreetMap contributors</small></p>
 <script>
 const METRES_PER_PIXEL = 2;   // bigger number = zoomed out
+const UUID = id => `0000${id}-0000-1000-8000-00805f9b34fb`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const say = t => document.getElementById('status').textContent = t;
 let ble, pos, ways = [], fetchedAt = null, busy = false, fetching = false;
 
 document.getElementById('connect').onclick = async () => {
+  let step = 'choosing the device';
   try {
-    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [0xFFE0] });
+    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [UUID('ffe0')] });
+    step = 'connecting';
+    say('Connecting...');
     const server = await device.gatt.connect();
-    const service = await server.getPrimaryService(0xFFE0);
-    ble = await service.getCharacteristic(0xFFE1);
+    step = 'finding service FFE0';
+    const service = await server.getPrimaryService(UUID('ffe0'));
+    step = 'finding characteristic FFE1';
+    ble = await service.getCharacteristic(UUID('ffe1'));
     device.addEventListener('gattserverdisconnected', () => { ble = null; say('Disconnected. Tap Connect.'); });
     say('Connected. Waiting for GPS.');
     navigator.geolocation.watchPosition(p => {
@@ -35,7 +42,7 @@ document.getElementById('connect').onclick = async () => {
       document.getElementById('speed').textContent = kmh();
       getRoads();
     }, e => say('GPS error: ' + e.message), { enableHighAccuracy: true });
-  } catch (e) { say('Could not connect: ' + e.message); }
+  } catch (e) { say('Failed while ' + step + ': ' + (e.message || e)); }
 };
 
 const kmh = () => Math.min(255, Math.round((pos.speed || 0) * 3.6));
