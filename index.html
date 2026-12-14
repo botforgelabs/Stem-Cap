@@ -15,7 +15,7 @@
 <div id="speed">0</div>
 <div>km/h</div>
 <p id="status">Turn on the Arduino, then tap Connect.</p>
-<p><small>Version 2</small></p>
+<p><small>Version 3</small></p>
 <p><small>Map data © OpenStreetMap contributors</small></p>
 <script>
 const METRES_PER_PIXEL = 2;   // bigger number = zoomed out
@@ -26,6 +26,7 @@ let ble, pos, ways = [], fetchedAt = null, busy = false, fetching = false;
 
 document.getElementById('connect').onclick = async () => {
   let step = 'choosing the device';
+  say(navigator.bluetooth ? 'Opening the device list...' : 'No Web Bluetooth here. Open this page in Bluefy.');
   try {
     const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [UUID('ffe0')] });
     step = 'connecting';
