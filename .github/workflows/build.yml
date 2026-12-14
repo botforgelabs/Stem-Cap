@@ -5,6 +5,11 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Add the icon
+        run: |
+          mkdir -p Assets.xcassets/AppIcon.appiconset
+          cp icon.png Assets.xcassets/AppIcon.appiconset/
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > Assets.xcassets/AppIcon.appiconset/Contents.json
       - run: brew install xcodegen && xcodegen
       - run: xcodebuild -project StemCap.xcodeproj -target StemCap -sdk iphoneos -configuration Release SYMROOT="$PWD/out" CODE_SIGNING_ALLOWED=NO build
       - run: mkdir Payload && cp -r out/Release-iphoneos/StemCap.app Payload/ && zip -r StemCap.ipa Payload
