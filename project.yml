@@ -1,0 +1,19 @@
+name: StemCap
+targets:
+  StemCap:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [App.swift, Assets.xcassets]
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIBackgroundModes: [location, bluetooth-central]
+        NSBluetoothAlwaysUsageDescription: Sends data to your Stem Cap screen.
+        NSLocationWhenInUseUsageDescription: Shows your speed, direction and nearby roads.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.botforgelabs.stemcap
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
